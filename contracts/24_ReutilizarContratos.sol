@@ -12,6 +12,7 @@ contract CalculadoraNotas {
 }
 
 contract RegistroNotas is Ownable {
+
     address public addressCalculadora;
 
     mapping(address => uint256) public notasAlumnos;
@@ -20,13 +21,29 @@ contract RegistroNotas is Ownable {
         addressCalculadora = _addressCalculadora;
     }
 
-    function registrarNota(address _addressAlumno, uint256 _teoria, uint256 _practica, uint256 _laboratorio) onlyOwner public {
-        CalculadoraNotas calculadora = CalculadoraNotas(addressCalculadora);
-        uint256 notaFinal = calculadora.calcularNotaFinal(_teoria, _practica, _laboratorio);
-         notasAlumnos[_addressAlumno] = notaFinal;
+    function actualizarCalculadora(address _direccionCalculadora) public {
+        addressCalculadora = _direccionCalculadora;
     }
-    
+
+    function registrarNota(
+        address _addressAlumno,
+        uint256 _teoria,
+        uint256 _practica,
+        uint256 _laboratorio
+    ) onlyOwner public {
+        CalculadoraNotas calculadora = CalculadoraNotas(addressCalculadora);
+
+        uint256 notaFinal = calculadora.calcularNotaFinal(
+            _teoria,
+            _practica,
+            _laboratorio
+        );
+
+        notasAlumnos[_addressAlumno] = notaFinal;
+    }
+
     function verMiNota() public view returns(uint256) {
         return notasAlumnos[msg.sender];
     }
+
 }
