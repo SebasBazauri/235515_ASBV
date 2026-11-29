@@ -3,16 +3,20 @@ pragma solidity >=0.8.2 <0.9.0;
 
 import "@openzeppelin/contracts/access/Ownable.sol";
 
-contract CalculadoraNotas {
+contract CalculadoraNotas{
 
-    function calcularNotaFinal(uint256 _teoria, uint256 _practica, uint256 _laboratorio) public pure returns (uint256) {
-    return (_teoria * 25 + _practica * 25 + _laboratorio * 50) / 3;
+    string public formula = "(teoria * 20 + practica * 20 + laboratorio *60) / 100";
+
+    function calcularNotaFinal(uint256 teoria, uint256 practica, uint256 laboratorio) public pure returns (uint256){
+        return (teoria * 20 + practica * 20 + laboratorio *60) / 100;
     }
 
+    function devolverFormula() public view returns (string memory) {
+        return formula;
+    }
 }
 
 contract RegistroNotas is Ownable {
-
     address public addressCalculadora;
 
     mapping(address => uint256) public notasAlumnos;
@@ -25,20 +29,9 @@ contract RegistroNotas is Ownable {
         addressCalculadora = _direccionCalculadora;
     }
 
-    function registrarNota(
-        address _addressAlumno,
-        uint256 _teoria,
-        uint256 _practica,
-        uint256 _laboratorio
-    ) onlyOwner public {
+    function registrarNota(address _addressAlumno, uint256 _teoria, uint256 _practica, uint256 _laboratorio) onlyOwner public {
         CalculadoraNotas calculadora = CalculadoraNotas(addressCalculadora);
-
-        uint256 notaFinal = calculadora.calcularNotaFinal(
-            _teoria,
-            _practica,
-            _laboratorio
-        );
-
+        uint256 notaFinal = calculadora.calcularNotaFinal(_teoria, _practica, _laboratorio);
         notasAlumnos[_addressAlumno] = notaFinal;
     }
 
@@ -46,4 +39,8 @@ contract RegistroNotas is Ownable {
         return notasAlumnos[msg.sender];
     }
 
+    function verFormula() public view returns(string memory) {
+        CalculadoraNotas calculadora = CalculadoraNotas(addressCalculadora);
+        return calculadora.devolverFormula();
+    }
 }
